@@ -2,6 +2,13 @@
 
 Offline system-wide voice dictation for Windows.
 
-**Status:** In development. No working installer is available yet.
+Development preview: native Tauri shell and microphone enumeration. Speech recognition, global shortcuts, text insertion and installers are not implemented yet.
 
-The intended architecture uses Tauri, Rust, React and TinyASR for local speech recognition. Audio should remain on the device.
+## Development
+
+Install Node.js, Rust and the Tauri Windows prerequisites (MSVC build tools and WebView2), then run:
+
+```sh
+npm install
+npm run tauri dev
+```
