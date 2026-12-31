@@ -105,7 +105,7 @@ pub fn install(dir:&Path,lang:&str,source:&Path,vad:&Path)->Result<(),String>{
  let input=fs::File::open(source).map_err(|e|e.to_string())?;
  let mut output=fs::File::create(&temp).map_err(|e|e.to_string())?;
  if source.extension().is_some_and(|e|e=="gz"){io::copy(&mut flate2::read::GzDecoder::new(input),&mut output)}else{io::copy(&mut &input,&mut output)}.map_err(|e|e.to_string())?;drop(output);
- fs::copy(vad,&vad_temp).map_err(|e|e.to_string())?;
+ let input=fs::File::open(vad).map_err(|e|e.to_string())?; let mut output=fs::File::create(&vad_temp).map_err(|e|e.to_string())?; if vad.extension().is_some_and(|e|e=="gz"){io::copy(&mut flate2::read::GzDecoder::new(input),&mut output)}else{io::copy(&mut &input,&mut output)}.map_err(|e|e.to_string())?; drop(output);
  let model=tinyasr::Models::load_file(&temp,&vad_temp).map_err(str::to_string)?;
  if !model.langs().contains(&lang){return Err("Model language does not match".into())}drop(model);
  fs::copy(&temp,dir.join(format!("{lang}.tzf"))).map_err(|e|e.to_string())?;
