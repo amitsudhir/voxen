@@ -1,13 +1,7 @@
-import React,{useState} from 'react';
-import {createRoot} from 'react-dom/client';
-import {invoke} from '@tauri-apps/api/core';
-import './style.css';
-function App(){
- const [devices,setDevices]=useState<string[]>([]);
- const [error,setError]=useState('');
- const [busy,setBusy]=useState(false);
- const [checked,setChecked]=useState(false);
- async function scan(){setBusy(true);setError('');try{setDevices(await invoke<string[]>('microphones'));setChecked(true)}catch(e){setError(String(e))}finally{setBusy(false)}}
- return <main><header><strong>voxen<span>.</span></strong><small>Development preview</small></header><section><p className="eyebrow">ON-DEVICE DICTATION</p><h1>Your voice.<br/>Anywhere.</h1><p>Native Windows voice typing is under development. Speech recognition is not connected yet.</p></section><article><h2>Microphones</h2><p>Check which input devices Voxen can access.</p><button disabled={busy} onClick={scan}>{busy?'Checking…':'Detect microphones'}</button>{error&&<p role="alert">{error}</p>}{checked&&<ul>{devices.length?devices.map((d,i)=><li key={i}>{d}</li>):<li>No input devices found.</li>}</ul>}</article><footer>Voxen · Local-first desktop application</footer></main>
-}
+import React,{useEffect,useState} from 'react';import {createRoot} from 'react-dom/client';import {invoke} from '@tauri-apps/api/core';import './style.css';
+function App(){const [devices,setDevices]=useState<string[]>([]),[device,setDevice]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[recording,setRecording]=useState(false),[seconds,setSeconds]=useState(0),[message,setMessage]=useState('');
+useEffect(()=>{invoke<string[]>('microphones').then(setDevices).catch(e=>setError(String(e)))},[]);
+useEffect(()=>{if(!recording)return;const start=Date.now();const timer=setInterval(()=>setSeconds(Math.floor((Date.now()-start)/1000)),250);return()=>clearInterval(timer)},[recording]);
+async function toggle(){setBusy(true);setError('');setMessage('');try{if(recording){const duration=await invoke<number>('stop_recording');setMessage('Captured '+duration.toFixed(1)+' seconds of audio. Recognition is not connected yet.');setRecording(false)}else{await invoke('start_recording',{index:device===''?null:Number(device)});setSeconds(0);setRecording(true)}}catch(e){setError(String(e));setRecording(false)}finally{setBusy(false)}}
+return <main><header><strong>voxen<span>.</span></strong><small>Development preview</small></header><section><p className="eyebrow">ON-DEVICE DICTATION</p><h1>Your voice.<br/>Anywhere.</h1><p>Local microphone capture preview.</p></section><article><h2>Microphone</h2><select disabled={recording||busy} value={device} onChange={e=>setDevice(e.target.value)}><option value="">System default</option>{devices.map((d,i)=><option key={i} value={i}>{d}</option>)}</select><p>{recording?'Recording · '+seconds+'s (120s maximum)':'Ready to capture'}</p><button disabled={busy} onClick={toggle}>{recording?'Stop recording':'Start recording'}</button>{error&&<p role="alert">{error}</p>}{message&&<p role="status">{message}</p>}</article><footer>Audio stays in memory and is discarded after this capture test.</footer></main>}
 createRoot(document.getElementById('root')!).render(<App/>);
