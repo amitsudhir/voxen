@@ -33,7 +33,8 @@ if !["en","hi"].contains(&language.as_str()){return Err("Unsupported language".i
 let client=reqwest::blocking::Client::builder().timeout(std::time::Duration::from_secs(180)).build().map_err(|e|e.to_string())?;
 let listing:serde_json::Value=client.get("https://huggingface.co/api/models/TelegramMessenger/TinyASR").send().and_then(|r|r.error_for_status()).and_then(|r|r.json()).map_err(|e|e.to_string())?;
 let names=listing["siblings"].as_array().ok_or("Model listing unavailable")?.iter().filter_map(|v|v["rfilename"].as_str()).collect::<Vec<_>>();
-let model=names.iter().find(|n|{let base=n.rsplit('/').next().unwrap_or(n);base==format!("{language}.tzf.gz")||base==format!("{language}.tzf")}).ok_or("No matching upstream model; use manual import")?;
+let stems=match language.as_str(){"en"=>["en-ru-uk","en"],"hi"=>["hi-mr-ur","hi"],_=>return Err("Unsupported language".into())};
+let model=stems.iter().find_map(|stem|names.iter().find(|n|{let base=n.rsplit('/').next().unwrap_or(n);base==format!("{stem}.tzf.gz")||base==format!("{stem}.tzf")})).ok_or("No compatible upstream model found; use manual import")?;
 let vad=names.iter().find(|n|n.ends_with("silero_vad.onnx")).ok_or("VAD file unavailable; use manual import")?;
 std::fs::create_dir_all(&dir).map_err(|e|e.to_string())?;
 let source=dir.join(if model.ends_with(".gz"){"download.tzf.gz"}else{"download.tzf"});let vad_path=dir.join("download.onnx");
