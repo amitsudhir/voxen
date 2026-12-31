@@ -1,15 +1,7 @@
 # Voxen
 
-Offline system-wide voice dictation for Windows.
+Offline Windows dictation powered by [TinyASR](https://github.com/dkaraush/tinyasr). Development preview; Windows build and runtime validation pending.
 
-Development preview: native desktop shell, microphone selection and in-memory audio capture. Recognition and system-wide insertion are not connected yet.
+Install Node.js, Rust and Tauri Windows prerequisites. Run `npm install`, `node scripts/icon.cjs`, then `npm run tauri dev`.
 
-## Development
-
-Install Node.js, Rust and Tauri Windows prerequisites (MSVC build tools and WebView2).
-
-```sh
-npm install
-node scripts/icon.cjs
-npm run tauri dev
-```
+Download compatible English or Hindi TZF (or TZF.GZ) and Silero VAD ONNX files from the [upstream model repository](https://huggingface.co/TelegramMessenger/TinyASR), then import their local paths in settings. Ctrl+Shift+Space toggles dictation or acts as push-to-talk. History is opt-in. Recognition uses one language per session.
